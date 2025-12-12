@@ -1,0 +1,14 @@
+[Unit]
+Description=LUAADS Connection Tracker
+After=network.target
+
+[Service]
+ExecStart=/home/vboxuser/reposForHonors/Anomaly_Detection_With_IP/venv/bin/python3 -u /home/vboxuser/reposForHonors/Anomaly_Detection_With_IP/connectionTracker.py
+Restart=always
+RestartSec=5
+WorkingDirectory= /home/vboxuser/reposForHonors/Anomaly_Detection_With_IP
+StandardOutput=append:/tmp/connectionTracker.log
+StandardError=append:/tmp/connectionTracker.err
+
+[Install]
+WantedBy=default.target

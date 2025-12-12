@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+myenv/
+LUAADS.db
+*.db
+syslog
+syslog.offset
+LUAADS.db-journal
+*.mmdb
+test.html
+*.log
+*.csv
+Log_Data_Training/

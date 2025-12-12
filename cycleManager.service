@@ -1,0 +1,15 @@
+[Unit]
+Description=LUAADS Background Fetch-Parse-Analyze Cycle Manager
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/Python3 ##
+Restart=always
+RestartSec=5
+WorkingDirectory= ##
+StandardOutput=/tmp/cycleManager.log
+StandardError=/tmp/cycleManager.err
+
+[Install]
+WantedBy=default.target
+

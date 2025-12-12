@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map Embed</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+     <script src="https://elfalem.github.io/Leaflet.curve/src/leaflet.curve.js"></script>
+     <script src="https://unpkg.com/@tweenjs/tween.js@^23.1.3/dist/tween.umd.js"></script>
+     <style>
+        #map { height: 700px; }
+     </style>
+</head>
+<body>
+     
+
+     <div id="map"></div>
+
+     <script>
+        var mapOptions = {
+            center: [1, 1],
+            zoom: 10,
+            worldCopyJump: false,
+            maxBounds: [
+                [-90, -180], 
+                [90, 180]
+            ],
+         }
+        var map = L.map("map", mapOptions);
+        map.setView([20, 0], 2)
+        var openSourceMap = new L.TileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {noWrap: true});
+        map.addLayer(openSourceMap);
+        var mapReady = true
+
+        function fadeInArc(givenArc) {
+            var curOpacity = 0
+            var interval = setInterval(function() {
+                curOpacity += 0.1;
+                givenArc.setStyle({opacity : curOpacity});
+                if(curOpacity == 1) {
+                    clearInterval(interval);
+                }
+            }, 30);
+        }
+
+        function removeArc(givenArc){
+            // Remove after 10 seconds
+            setTimeout(function() {
+                map.removeLayer(givenArc);
+            }, 10000);
+        }
+        
+
+
+        function drawArc(latitude1, longitude1, latitude2, longitude2, remoteIP, localPort, remotePort, processName, isOutgoing) {
+            if(!mapReady) {
+                return
+            }
+
+            //pointsForArcToPassThru = [[latitude1, longitude1] [latitude2, longitude2]]
+            // var curArc = L.polyline(pointsForArcToPassThru)
+            let midLat = (latitude1 + latitude2) / 2
+            let midLon = (longitude1 + longitude2) / 2
+            midLat = midLat + 0.3 * (latitude2 - latitude1)
+
+            var curArc = L.curve(["M", [latitude1, longitude1],
+                                    "Q", [midLat, midLon], [latitude2, longitude2]])
+
+            if(isOutgoing === "True") {
+                curArc.setStyle({color : "Red"});
+            }
+
+            curArc.on("click", function() {
+                let middleOfArc = curArc.getCenter(); // mid is a [lat, long]
+                L.popup()
+                .setLatLng(middleOfArc)
+                .setContent(`Remote IP\: ${remoteIP}<br>
+                                Local Port\: ${localPort}<br>
+                                Remote Port\: ${remotePort}<br>
+                                Process Name\: ${processName}<br>`)
+                .openOn(map);
+            })
+
+
+            curArc.setStyle({opacity : 0.0});
+            curArc.addTo(map)
+
+            fadeInArc(curArc); // Async
+            removeArc(curArc); // Async
+
+            // Animate
+            curArc.getElement().style.strokeDasharray = curArc.getElement().getTotalLength();
+            curArc.getElement().style.strokeDashoffset = curArc.getElement().getTotalLength();
+
+            curArc.getElement().style.transition = "stroke-dashoffset 5s linear";
+            curArc.getElement().style.strokeDashoffset = 0;
+        }
+
+
+
+
+     </script>
+    
+</body>
+</html>

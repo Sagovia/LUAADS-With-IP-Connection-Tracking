@@ -1,0 +1,29 @@
+
+
+Machine Learning Notes
+______________________
+
+. What really is machine learning?
+    - Computer observes data, builds model based on data,
+    and uses the model as a hypothesis about the world and
+    a piece of software that can solve problems.
+. Forms of learning:
+    - Improvements on machine learning components depend on:
+        - Which componenet to Improve
+        - Prior knowledge that the agent possess
+        - Data and feedback that is available.
+
+. Which form of learning will be utilized and why?
+    - Supervised learning: Agent observes input and output and learns a function that maps form input to output.
+    - Unsupervised learning: Agent learng patterns without any explicit feedback.
+    - Reinforcement learning: Agent learns from rewards and punisments.
+    - Unsupervised learning would be the best approach because there isn't a way to label a log as good and bad without it leading to a bunch of errors.
+
+. Which algorithm will be used? And how does it work?
+    - Isolation forest: Algorithm isolates datasets into binary
+    partitioning which requires minimal computational overhead.
+        - Isolation: Algo isolates anomalies by focusing on their differences form normal data
+        rather than similarities. Anomalies are rare and distinct from the majority.
+        - Partitioning: Data is split by selected features and using random values to partition data.
+        - Anomaly Score: Measures how easily a data point can be isolated.
+        

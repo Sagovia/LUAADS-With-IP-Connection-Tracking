@@ -1,0 +1,1 @@
+# Here will be any global config variables, probably will use later

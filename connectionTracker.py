@@ -49,13 +49,21 @@ def getConnectionDicts() -> dict:
         timestamp : datetime = datetime.now()
         isOutgoingConnection : bool = currentConnection.raddr and localPort >= 1024
 
+        processName : str = None
 
+        if(pid is not None):
+            try:
+                process = psutil.Process(pid=pid)
+                processName = process.name()
+            except:
+                processName = "N/A"
 
         curConnectionFields = {
             "remoteIPAddress" : remoteIPAddress,
             "localPort" : localPort,
             "remotePort" : remotePort,
             "pid" : pid,
+            "processName" : processName,
             "timestamp" : timestamp,
             "isOutgoing" : isOutgoingConnection
         }

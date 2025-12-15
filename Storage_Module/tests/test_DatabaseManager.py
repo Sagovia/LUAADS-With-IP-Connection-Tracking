@@ -107,11 +107,10 @@ def test_retrieveParsedLogsByFilter(tempDatabase):
 def test_config(tempDatabase):
     # test 1, see if default anonmalyThreshold in config db works
     anomalyThreshold = tempDatabase.getFromConfig("anomalyThreshold")
-    assert anomalyThreshold == 1.0
+    assert anomalyThreshold == 0.02
 
     # test 2, change anomalyThreshold
     tempDatabase.configSet("anomalyThreshold", 2.0)
     anomalyThreshold = tempDatabase.getFromConfig("anomalyThreshold")
     assert anomalyThreshold == 2.0
-
 

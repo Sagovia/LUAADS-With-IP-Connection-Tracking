@@ -1,61 +1,60 @@
-
-
-from Log_Parsing_Module.ParsedLog import ParsedLog
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.pipeline import Pipeline
 
-class VectorizationStrategies:
 
-    """
-    I feel like a lot of these strats are gonna be the same, so this might be unnecessary 
-    """
+# All functions here return an sklearn ColumnTransformer, which is responsible for
+# vectorizing the columns in the pandas DataFrames
 
-    def __init__(self, parsedData:list[ParsedLog]):
-        self.parsedData = parsedData
-        self.vectorizer = TfidfVectorizer(max_features=1000, ngram_range = (1,2))
 
-    def vectorizeDataSysLog(self):
-        """
-        - Msg is the most importatn field for anomaly detection. It contains error messagse, authetnication failures, system evetns, etc.
-        - Log process will also be used.
-        """
-        # Prepare log data
-        logTexts = []
-        parsedLogSize = len(self.parsedData)
-        for i in range(parsedLogSize):
-            getProcess = self.parsedData[i].fields["process"]
-            getMsg = self.parsedData[i].fields["msg"]
-            text = getProcess + " : " + getMsg
-            print(text)
-            logTexts.append(text)
+# Have timeFetchedDay, timeFetchedHour, timestampDay, timestampHour, hostname, process, pid, msg
+# Both syslog and authlog have same format, so just do this for ease of use
+def syslogAndAuthlogProcessingStrategy():
+    numericValues = ["pid", "timeFetchedDay", "timeFetchedHour", "timestampDay", "timestampHour"]
+    singleWordValues = ["hostname", "process"]
 
-        # Convert data => numeric vectors
-        vectorizedData = self.vectorizer.fit_transform(logTexts)
 
-        #print data (test)
-        print(f"Vectorized {len(logTexts)} logs into shape: {self.vectorizedData.shape}")
+    vectorizer = ColumnTransformer(
+        transformers=[
+            ("numericValues", StandardScaler(), numericValues),
+            ("singleWordValues", OneHotEncoder(handle_unknown="ignore", sparse_output=False), singleWordValues),
+            ("manyWordValues", TfidfVectorizer(max_features=1000), "msg") # TODO make long messages less likely to be seen as anomalous
+        ],
+        remainder="drop",
+        transformer_weights= {
+            "numericValues" : 1,
+            "singleWordValues": 1,
+            "manyWordValues" : 0.3 # TEST, reduce weight of msg field
+        }
+    )
 
-        return vectorizedData
-    
+    return vectorizer
 
-    def vectorizeDataAuthLog(self):
-        """
-        - Msg is the most importatn field for anomaly detection. It contains error messagse, authetnication failures, system evetns, etc.
-        - Log process will also be used.
-        """
-        # Prepare log data
-        logTexts = []
-        parsedLogSize = len(self.parsedData)
-        for i in range(parsedLogSize):
-            getProcess = self.parsedData[i].fields["process"]
-            getMsg = self.parsedData[i].fields["msg"]
-            text = getProcess + " : " + getMsg
-            print(text)            
-            logTexts.append(text)
 
-        # Convert data => numeric vectors
-        vectorizedData = self.vectorizer.fit_transform(logTexts)
+def syslogVectorizerStrategy() -> ColumnTransformer:
+    return syslogAndAuthlogProcessingStrategy()
 
-        #print data (test)
-        print(f"Vectorized {len(logTexts)} logs into shape: {self.vectorizedData.shape}")
+def authlogVectorizerStrategy() -> ColumnTransformer:
+    return syslogAndAuthlogProcessingStrategy()
 
-        return vectorizedData
+
+
+def networkLogVectorizerStrategy() -> ColumnTransformer:
+    numericValues = ["localPort", "remotePort", "pid", "timeFetchedDay", "timeFetchedHour", "isOutgoing"]
+    singleWordValues = ["remoteIPAddress", "processName", "city", "country"]
+
+
+    vectorizer = ColumnTransformer(
+        transformers=[
+            ("numericValues", StandardScaler(), numericValues),
+            ("singleWordValues", OneHotEncoder(handle_unknown="ignore", sparse_output=False), singleWordValues),
+        ],
+        remainder="drop",
+        transformer_weights= {
+            "numericValues" : 1,
+            "singleWordValues": 1
+        }
+    )
+
+    return vectorizer

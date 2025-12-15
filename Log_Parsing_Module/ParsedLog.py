@@ -13,9 +13,7 @@ class ParsedLog:
         self.timeFetched = timeFetched
         self.fields = fields
         self.isAnomalous = False
-    
-    
-
+        self.isFalsePositive = False
     
 
 

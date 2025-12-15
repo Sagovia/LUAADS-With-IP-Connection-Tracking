@@ -33,6 +33,7 @@ class DatabaseManager:
             path TEXT NOT NULL,
             timestamp TEXT NOT NULL,
             isAnomalous BOOLEAN NOT NULL,
+            isFalsePositive BOOLEAN NOT NULL,
             fields JSON NOT NULL
         )
         """)
@@ -44,7 +45,7 @@ class DatabaseManager:
         )          
         """)
         # add default 
-        self.cursor.execute("INSERT OR IGNORE INTO config (key, value) VALUES (?, ?)", ("anomalyThreshold", "1.0")) # default
+        self.cursor.execute("INSERT OR IGNORE INTO config (key, value) VALUES (?, ?)", ("anomalyThreshold", "0.02")) # default
         self.cursor.execute("INSERT OR IGNORE INTO config (key, value) VALUES (?, ?)", ("cycleInterval", "15")) # default
         self.cursor.execute("INSERT OR IGNORE INTO config (key, value) VALUES (?, ?)", ("IPCycleInterval", "1")) # default
 
@@ -55,6 +56,7 @@ class DatabaseManager:
             path TEXT NOT NULL,
             timestamp TEXT NOT NULL,
             isAnomalous BOOLEAN NOT NULL,
+            isFalsePositive BOOLEAN NOT NULL,
             fields JSON NOT NULL
         )
         """)
@@ -70,10 +72,11 @@ class DatabaseManager:
         if(newParsedLog.fields.get("timestamp") is not None):
             newParsedLog.fields["timestamp"] = str(newParsedLog.fields["timestamp"])
 
-        self.cursor.execute(f"INSERT INTO {tableSelection} (path, timestamp, isAnomalous, fields) VALUES (?, ?, ?, ?)", (
+        self.cursor.execute(f"INSERT INTO {tableSelection} (path, timestamp, isAnomalous, isFalsePositive, fields) VALUES (?, ?, ?, ?, ?)", (
                                                                                                     str(newParsedLog.path),
                                                                                                     newParsedLog.timeFetched.isoformat(),
                                                                                                     int(newParsedLog.isAnomalous),
+                                                                                                    int(newParsedLog.isFalsePositive),
                                                                                                     json.dumps(newParsedLog.fields)
                                                                                                     ))
         self.connection.commit()
@@ -86,7 +89,7 @@ class DatabaseManager:
                                  isAnomalous : Optional[bool] = None,
                                  tableSelection : Optional[str] = "parsedLogData" # can pass in IPConnectionData to get IP connections instead
                                  ) -> list[ParsedLog]:
-        query = f"SELECT timestamp, path, isAnomalous, fields FROM {tableSelection}"
+        query = f"SELECT timestamp, path, isAnomalous, isFalsePositive, fields FROM {tableSelection}"
         conditions : list[str] = []
         parameters : list[str] = []
 
@@ -118,12 +121,14 @@ class DatabaseManager:
             timestamp = datetime.fromisoformat(curEntry[0])
             path = Path(curEntry[1])
             isAnomalous = bool(curEntry[2])
-            fields : Dict[str, Any] = json.loads(curEntry[3])
+            isFalsePositive = bool(curEntry[3])
+            fields : Dict[str, Any] = json.loads(curEntry[4])
             # convert datetime to string for proper storage
             if(fields.get("timestamp") is not None):
                 fields["timestamp"] = datetime.fromisoformat(fields["timestamp"])
             newParsedLog : ParsedLog = ParsedLog(path=path, timeFetched=timestamp, fields=fields)
             newParsedLog.isAnomalous = isAnomalous
+            newParsedLog.isFalsePositive = isFalsePositive
             returnParsedLogs.append(newParsedLog)
 
         return returnParsedLogs

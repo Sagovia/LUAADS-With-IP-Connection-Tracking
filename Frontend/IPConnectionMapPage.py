@@ -235,10 +235,12 @@ def oneIPConnectionPollingCycle(mapWindow, dbConnectionString):
         remoteIP = str(newConnection.fields["remoteIPAddress"])
         localPort = str(newConnection.fields["localPort"])
         remotePort = str(newConnection.fields["remotePort"])
-        processID = str(newConnection.fields["pid"])
+        processID = str(newConnection.fields["processName"]) or "N/A"
         isOutgoing = str(newConnection.fields["isOutgoing"])
+        city = str(newConnection.fields["city"])
+        country = str(newConnection.fields["country"])
         # function drawArc(latitude1, longitude1, latitude2, longitude2, remoteIP, localPort, remotePort, processName)
-        JavaScriptDrawFunctionCall = f"drawArc({userLatitude}, {userLongitude}, {remoteConnLatitude}, {remoteConnLongitude}, \"{remoteIP}\", {localPort}, {remotePort}, {processID}, \"{isOutgoing}\")"
+        JavaScriptDrawFunctionCall = f"drawArc({userLatitude}, {userLongitude}, {remoteConnLatitude}, {remoteConnLongitude}, \"{remoteIP}\", {localPort}, {remotePort}, \"{processID}\", \"{isOutgoing}\", \"{city}\", \"{country}\")"
         print(JavaScriptDrawFunctionCall)
         mapWindow.evaluate_js(JavaScriptDrawFunctionCall)
 

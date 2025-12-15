@@ -57,7 +57,7 @@
         
 
 
-        function drawArc(latitude1, longitude1, latitude2, longitude2, remoteIP, localPort, remotePort, processName, isOutgoing) {
+        function drawArc(latitude1, longitude1, latitude2, longitude2, remoteIP, localPort, remotePort, processName, isOutgoing, city, country) {
             if(!mapReady) {
                 return
             }
@@ -82,7 +82,9 @@
                 .setContent(`Remote IP\: ${remoteIP}<br>
                                 Local Port\: ${localPort}<br>
                                 Remote Port\: ${remotePort}<br>
-                                Process Name\: ${processName}<br>`)
+                                Process Name\: ${processName}<br>
+                                City\: ${city}<br>
+                                Country\: ${country}<br>`)
                 .openOn(map);
             })
 

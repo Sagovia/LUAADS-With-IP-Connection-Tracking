@@ -30,6 +30,7 @@ from Log_Parsing_Module.ParsedLog import ParsedLog
 
 aDatabaseManager : DatabaseManager = DatabaseManager("LUAADS.db")
 
+# DB IP Lite City databased Used: https://db-ip.com/db/download/ip-to-city-lite
 IPDatabaseLookupReader = maxminddb.open_database("/home/vboxuser/Downloads/dbip-city-lite-2025-11.mmdb")
 
 
@@ -116,6 +117,7 @@ while(True):
     for curParsedConnectionLog in parsedConnectionLogList:
         connectionIsNew : bool = checkIfConnectionIsNew(curParsedConnectionLog=curParsedConnectionLog)
         if(connectionIsNew):
+            curParsedConnectionLog.isFalsePositive = False
             aDatabaseManager.storeParsedLog(newParsedLog=curParsedConnectionLog, tableSelection="IPConnectionData")
             print(parsedConnectionLogList[0].fields, flush=True)
 

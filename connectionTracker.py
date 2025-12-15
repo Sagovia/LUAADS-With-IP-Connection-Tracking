@@ -31,7 +31,7 @@ from Log_Parsing_Module.ParsedLog import ParsedLog
 aDatabaseManager : DatabaseManager = DatabaseManager("LUAADS.db")
 
 # DB IP Lite City databased Used: https://db-ip.com/db/download/ip-to-city-lite
-IPDatabaseLookupReader = maxminddb.open_database("/home/vboxuser/Downloads/dbip-city-lite-2025-11.mmdb")
+IPDatabaseLookupReader = maxminddb.open_database("/opt/LUAADS/dbip-city-lite-2025-11.mmdb")
 
 
 def getConnectionDicts() -> dict:

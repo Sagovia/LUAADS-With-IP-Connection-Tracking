@@ -19,6 +19,8 @@ import time
 import threading
 from Storage_Module.DatabaseManager import DatabaseManager
 from tkinter import ttk, messagebox
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.figure import Figure
 
 BG = "#F2A900" #header / background
 CARD = "#E6A133" # first card color 
@@ -71,6 +73,7 @@ class IPConnectionMapPage(tk.Frame):
         GUIHelperFunctions.create_header(curPageSelf=self)
         GUIHelperFunctions.create_navigation_bar(curPageSelf=self, pageOfButtonToDisable="IPConnectionMap")
         self.create_open_map_button()
+        self.create_port_frequency_chart_button()
 
         self.createTable()
 
@@ -79,6 +82,81 @@ class IPConnectionMapPage(tk.Frame):
 
     def create_open_map_button(self):
         GUIHelperFunctions.small_nav(self, "Open Live Map", self.on_open_map_button_press).pack(side=tk.TOP, padx=10)
+
+    def create_port_frequency_chart_button(self):
+        GUIHelperFunctions.small_nav(self, "Port Frequency Chart", self.on_port_frequency_chart_button_press).pack(side=tk.TOP, padx=10)
+
+    def on_port_frequency_chart_button_press(self):
+        #Popup
+        popup =tk.Tk()
+        popup.title("Port Frequency Chart")
+        popup.geometry("2400x1400")
+        popup.configure(bg="white")
+
+        charts = tk.Frame(popup, bg=BG)
+        charts.pack(pady=10, fill=tk.BOTH, expand=True, padx=20)
+        fig = Figure(figsize=(40, 20), dpi=100)
+
+        self.create_graph(popup, remoteOrLocalPorts="localPort", fig=fig, charts=charts)
+        self.create_graph(popup, remoteOrLocalPorts="remotePort", fig=fig, charts=charts)
+
+        canvas = FigureCanvasTkAgg(fig, master=charts)
+        canvas.draw()
+        canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+
+        popup.mainloop()
+
+    def create_graph(self, popup, remoteOrLocalPorts, fig, charts):
+        
+
+        portNumbers, portFrequency = self.get_top_port_frequencies(remoteOrLocalPorts=remoteOrLocalPorts)
+        if(remoteOrLocalPorts == "remotePort"):
+            ax2 = fig.add_subplot(122)
+        else:
+            ax2 = fig.add_subplot(121)
+        xAxisSpacing = range(len(portNumbers))
+
+        ax2.bar(xAxisSpacing, portFrequency, color="dodgerblue")
+        ax2.set_xticks(xAxisSpacing)
+        ax2.set_xticklabels(portNumbers)
+        if(remoteOrLocalPorts == "remotePort"):
+            ax2.set_title("Remote Port Frequencies")
+        else:
+            ax2.set_title("Local Port Frequencies")
+        ax2.tick_params(axis="x", rotation=15)
+        ax2.set_xlabel("Port Number")
+        ax2.set_ylabel("Count")
+
+        
+
+    
+
+    def get_top_port_frequencies(self, remoteOrLocalPorts : str):
+        IPConnectionLogs : list[Path] = self.db.retrieveParsedLogsByFilter(tableSelection="IPConnectionData")
+        portNumbers = []
+        portFrequencies = []
+
+        for curLog in IPConnectionLogs:
+            curPort = curLog.fields[remoteOrLocalPorts]
+            if curPort in portNumbers:
+                index = portNumbers.index(curPort)
+                portFrequencies[index] += 1
+            else:
+                portNumbers.append(curPort)
+                portFrequencies.append(1)
+
+        sortedPortNumbers = [curPortNum for curPortFreq, curPortNum in sorted(zip(portFrequencies, portNumbers))]
+        sortedPortNumbers.reverse()
+        portFrequencies.sort(reverse=True)
+
+        # Trim off to top 10 values
+        sortedPortNumbers = sortedPortNumbers[:10]
+        portFrequencies = portFrequencies[:10]
+
+        # both in descending order
+        return sortedPortNumbers, portFrequencies
+
+
 
     # overriden
     def on_load_logs(self):

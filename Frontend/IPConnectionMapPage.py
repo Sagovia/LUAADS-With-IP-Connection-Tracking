@@ -226,70 +226,8 @@ class IPConnectionMapPage(tk.Frame):
         IPConnectionTrackingThread = threading.Thread(target=startIPConnectionTracking, args=(webviewWindow, databaseConnectionString), daemon=True)
         IPConnectionTrackingThread.start()
 
-        webview.start(gui="tkinter", debug=True)
+        webview.start(gui="tkinter")
     
-
-'''
-    def create_toolbar(self) -> tk.Frame:
-        toolbar = tk.Frame(self, bg=CARD); toolbar.pack(fill=tk.X, padx=20, pady=12)
-
-        tk.Label(
-            toolbar, 
-            text="Timeframe: ", 
-            font=("Helvetica", 12, "bold"), 
-            bg=CARD, fg=TEXT_LIGHT
-        ).pack(side=tk.LEFT, padx=(10,6))
-
-        self.timeframe_current = tk.StringVar(value= "Last 24 hours")
-
-        ttk.Combobox(
-            toolbar, 
-            textvariable=self.timeframe_current, 
-            state="readonly",
-            values=["Last hour", "Last 6 hours", "Last 12 hours", "Last 24 hours", "Last 7 days", "All time"],
-            width=18
-        ).pack(side=tk.LEFT, padx=14)
-    
-   
-        tk.Label(
-            toolbar, 
-            text="Source: ", 
-            font=("Helvetica", 12, "bold"), 
-            bg=CARD, fg=TEXT_LIGHT
-        ).pack(side=tk.LEFT, padx=(10,6))
-
-        source_list = ["All Logs"] + self.LOG_SOURCE_PATHS
-        self.source_var = tk.StringVar(value="All Logs")
-        
-
-        ttk.Combobox(
-            toolbar,
-            textvariable=self.source_var, 
-            state="readonly", 
-            values=source_list, width=32
-        ).pack(side=tk.LEFT, padx=(0,14))
-
-
-        tk.Label(
-            toolbar, 
-            text="View: ", 
-            font=("Helvetica", 12, "bold"), 
-            bg=CARD, fg=TEXT_LIGHT
-        ).pack(side=tk.LEFT, padx=(10,6))
-
-        self.view_var= tk.StringVar(value="All Logs")
-        ttk.Combobox(
-            toolbar, 
-            textvariable=self.view_var, 
-            state="readonly",
-            values=["All Logs", "Anomaly Only", "Normal Only"], 
-            width=16
-        ).pack(side=tk.LEFT, padx=(0,14))
-
-        return toolbar
-
-'''
-
 
 def startIPConnectionTracking(mapWindow, dbConnectionString):
     while(True):
@@ -302,7 +240,7 @@ def oneIPConnectionPollingCycle(mapWindow, dbConnectionString):
     startTime = now- timedelta(seconds=5)
     endTime = now
     newIPConnections : list[ParsedLog]= db.retrieveParsedLogsByFilter(startTime=startTime, endTime=endTime, tableSelection="IPConnectionData")
-    userLatitude = 33.753 # TODO Make this dynamic later
+    userLatitude = 33.753 
     userLongitude = -84.386
 
 

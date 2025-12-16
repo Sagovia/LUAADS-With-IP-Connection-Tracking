@@ -35,8 +35,8 @@ def runOneFetchParseAnalyzeCycle():
 
 
 
-# aDatabaseManager : DatabaseManager = DatabaseManager("/opt/LUAADS/LUAADS.db")
-aDatabaseManager : DatabaseManager = DatabaseManager("LUAADS.db")
+aDatabaseManager : DatabaseManager = DatabaseManager("/opt/LUAADS/LUAADS.db")
+# aDatabaseManager : DatabaseManager = DatabaseManager("LUAADS.db")
 aLogManager : LogManager= LogManager(aDatabaseManager)
 aLogParserManager : LogParserManager = LogParserManager()
 anMLAnalysisManager : MLAnalysisManager = MLAnalysisManager(aDatabaseManager=aDatabaseManager)

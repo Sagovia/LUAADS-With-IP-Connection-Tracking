@@ -47,11 +47,21 @@ class MLModel:
         if "msg" in returnDict:
             returnDict["msg"] = returnDict["msg"][:100] # TEST, makes long messages not too likely to be seen as anomalous
 
-        '''
-        if "isOutgoing" in returnDict:
-            returnDict["isOutgoing"] = int(returnDict["isOutgoing"])
-            print(returnDict, flush=True)
-        '''
+        if "localPort" in returnDict:
+            if returnDict["localPort"] is None:
+                returnDict["localPort"] = -1
+
+        if "remotePort" in returnDict:
+            if returnDict["remotePort"] is None:
+                returnDict["remotePort"] = -1
+
+        if "processName" in returnDict:
+            if returnDict["processName"] is None:
+                returnDict["processName"] = "Unknown"
+
+        if "remoteIPAddress" in returnDict:
+            if returnDict["remoteIPAddress"] is None:
+                returnDict["remoteIPAddress"] = "Unknown"
 
 
         returnDict["timeFetchedDay"] = ParsedLog.timeFetched.weekday() # int
@@ -93,6 +103,7 @@ class MLModel:
         ])
 
         # Train, now ready to call .predict()
+        print("THIS IS THE DATAFRAME: " + str(parsedLogDataFrame.isna().sum()))
         self.pipeline.fit(parsedLogDataFrame)
 
     def makePrediction(self, inputParsedLog : ParsedLog) -> None:

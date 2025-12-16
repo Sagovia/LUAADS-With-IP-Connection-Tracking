@@ -107,7 +107,7 @@ def start():
     global aDatabaseManager
     global aLogManager
     global aLogParserManager
-    aDatabaseManager = DatabaseManager("LUAADS.db")
+    aDatabaseManager = DatabaseManager("/opt/LUAADS/LUAADS.db")
     aLogManager = LogManager(aDatabaseManager)
     aGUIManager : GUIManager = GUIManager()
     anApp : App = App(aDatabaseManager=aDatabaseManager)

@@ -119,7 +119,7 @@ class HomePageDashboard(tk.Frame):
             labels, counts = ["Login Failures", "Unauthorized", "System", "Suspicious"], [0, 0, 0, 0]
         ax2 = fig.add_subplot(122)
         ax2.bar(labels, counts, color="dodgerblue")
-        ax2.set_title("Log Types Analyzed (Last 24h)")
+        ax2.set_title("Log Types Analyzed")
         ax2.tick_params(axis="x", rotation=15)
         ax2.set_ylabel("Count")
 
